@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MongoDB • update operators cheatsheet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f7fb;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            padding: 2rem 1rem;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -10px rgba(0, 20, 30, 0.15);
+            overflow: hidden;
+            padding: 2rem 2rem 2.5rem;
+            border: 1px solid #e9eef2;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.25rem;
+        }
+
+        h1 span {
+            background: #0f3b5e;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+            margin-left: 1rem;
+            letter-spacing: 0.3px;
+        }
+
+        .sub {
+            color: #4a5a6e;
+            font-size: 1.05rem;
+            margin-bottom: 2.5rem;
+            border-left: 4px solid #2d7a5e;
+            padding-left: 1.2rem;
+            background: #f0f9f4;
+            border-radius: 0 12px 12px 0;
+            width: fit-content;
+            padding: 0.7rem 1.8rem 0.7rem 1.2rem;
+        }
+
+        .sub code {
+            background: #dce9e2;
+            padding: 0.2rem 0.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 2rem 0 1.2rem 0;
+            padding-bottom: 0.3rem;
+            border-bottom: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        h2 i {
+            font-size: 1.4rem;
+            font-style: normal;
+            opacity: 0.7;
+        }
+
+        .operator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .operator-card {
+            background: #ffffff;
+            border: 1px solid #dee7ed;
+            border-radius: 20px;
+            padding: 1.3rem 1.3rem 1.5rem 1.3rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            transition: 0.15s ease;
+        }
+
+        .operator-card:hover {
+            border-color: #a0c2d4;
+            box-shadow: 0 8px 20px -8px rgba(15, 59, 94, 0.15);
+        }
+
+        .op-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .op-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            background: #ecf3f8;
+            padding: 0.15rem 0.9rem;
+            border-radius: 40px;
+            color: #0b3b4e;
+            letter-spacing: -0.02em;
+            border: 1px solid #bdd3e3;
+        }
+
+        .op-desc {
+            color: #2c3f4f;
+            font-weight: 450;
+            font-size: 0.95rem;
+        }
+
+        .example {
+            background: #1e2a36;
+            color: #e2eaf1;
+            border-radius: 14px;
+            padding: 1rem 1.3rem;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-top: 1rem;
+            border-left: 4px solid #2d7a5e;
+            box-shadow: inset 0 0 0 1px #33495f;
+        }
+
+        .example .keyword {
+            color: #ffb86b;
+        }
+
+        .example .string {
+            color: #a3f0bf;
+        }
+
+        .example .number {
+            color: #c5a5ff;
+        }
+
+        .mod-badge {
+            background: #2d5f7a;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-left: 0.7rem;
+        }
+
+        .footnote {
+            margin-top: 2.8rem;
+            background: #eef4fa;
+            border-radius: 18px;
+            padding: 1.3rem 2rem;
+            font-size: 0.95rem;
+            color: #1a3a4f;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .footnote code {
+            background: #1e3646;
+            color: #e3f0fd;
+            padding: 0.3rem 0.7rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px dashed #b9ccda;
+            margin: 1.5rem 0;
+        }
+
+        .badge {
+            background: #2d7a5e;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+        }
+
+        @media (max-width: 550px) {
+            .container { padding: 1.5rem; }
+            h1 { font-size: 1.8rem; flex-wrap: wrap; }
+            .operator-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>
+        ⚡ MongoDB update operators
+        <span>cheatsheet</span>
+    </h1>
+    <div class="sub">
+        Use with <code>updateOne()</code>, <code>updateMany()</code>, <code>replaceOne()</code> (upsert) · 
+        <span class="badge" style="background:#0f3b5e;">⚡ modifiers</span> work inside array operators
+    </div>
+
+    <!-- ========= FIELD OPERATORS ========= -->
+    <h2><i>📦</i> Field update operators</h2>
+    <div class="operator-grid">
+        <!-- $set -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$set</span>
+                <span class="op-desc">set field value</span>
+            </div>
+            <div class="example"><span class="keyword">{ $set</span>: { <span class="string">"status"</span>: <span class="string">"active"</span>, <span class="string">"count"</span>: <span class="number">25</span> } }</div>
+        </div>
+        <!-- $unset -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$unset</span>
+                <span class="op-desc">remove field</span>
+            </div>
+            <div class="example"><span class="keyword">{ $unset</span>: { <span class="string">"oldField"</span>: <span class="string">""</span>, <span class="string">"tempData"</span>: <span class="string">""</span> } }</div>
+        </div>
+        <!-- $inc -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$inc</span>
+                <span class="op-desc">increment (positive/negative)</span>
+            </div>
+            <div class="example"><span class="keyword">{ $inc</span>: { <span class="string">"quantity"</span>: <span class="number">-2</span>, <span class="string">"views"</span>: <span class="number">1</span> } }</div>
+        </div>
+        <!-- $mul -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$mul</span>
+                <span class="op-desc">multiply value</span>
+            </div>
+            <div class="example"><span class="keyword">{ $mul</span>: { <span class="string">"price"</span>: <span class="number">1.1</span>, <span class="string">"tax"</span>: <span class="number">0.85</span> } }</div>
+        </div>
+        <!-- $rename -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$rename</span>
+                <span class="op-desc">rename field</span>
+            </div>
+            <div class="example"><span class="keyword">{ $rename</span>: { <span class="string">"oldName"</span>: <span class="string">"newName"</span>, <span class="string">"location"</span>: <span class="string">"city"</span> } }</div>
+        </div>
+        <!-- $setOnInsert -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$setOnInsert</span>
+                <span class="op-desc">only if upsert inserts</span>
+            </div>
+            <div class="example"><span class="keyword">{ $setOnInsert</span>: { <span class="string">"createdAt"</span>: <span class="keyword">new Date()</span>, <span class="string">"defaultRole"</span>: <span class="string">"viewer"</span> } }</div>
+        </div>
+        <!-- $min -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$min</span>
+                <span class="op-desc">update if lower</span>
+            </div>
+            <div class="example"><span class="keyword">{ $min</span>: { <span class="string">"score"</span>: <span class="number">70</span>, <span class="string">"temperature"</span>: <span class="number">-5</span> } }</div>
+        </div>
+        <!-- $max -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$max</span>
+                <span class="op-desc">update if higher</span>
+            </div>
+            <div class="example"><span class="keyword">{ $max</span>: { <span class="string">"highScore"</span>: <span class="number">950</span>, <span class="string">"lastLogin"</span>: <span class="number">1678900000</span> } }</div>
+        </div>
+        <!-- $currentDate -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$currentDate</span>
+                <span class="op-desc">set to current date</span>
+            </div>
+            <div class="example"><span class="keyword">{ $currentDate</span>: { <span class="string">"lastModified"</span>: <span class="keyword">true</span>, <span class="string">"timestamp"</span>: { <span class="string">"$type"</span>: <span class="string">"timestamp"</span> } } }</div>
+        </div>
+    </div>
+
+    <!-- ========= ARRAY OPERATORS ========= -->
+    <h2><i>🧩</i> Array update operators</h2>
+    <div class="operator-grid">
+        <!-- $push -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$push</span>
+                <span class="op-desc">append element(s)</span>
+            </div>
+            <div class="example"><span class="keyword">{ $push</span>: { <span class="string">"tags"</span>: <span class="string">"mongodb"</span> } }<br><span class="keyword">{ $push</span>: { <span class="string">"scores"</span>: { <span class="string">"$each"</span>: [<span class="number">89</span>, <span class="number">92</span>] } } }</div>
+        </div>
+        <!-- $pop -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$pop</span>
+                <span class="op-desc">remove first (-1) or last (1)</span>
+            </div>
+            <div class="example"><span class="keyword">{ $pop</span>: { <span class="string">"queue"</span>: <span class="number">-1</span> } }  <span style="color:#6f8f9f;">// first</span><br><span class="keyword">{ $pop</span>: { <span class="string">"stack"</span>: <span class="number">1</span> } }   <span style="color:#6f8f9f;">// last</span></div>
+        </div>
+        <!-- $pull -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$pull</span>
+                <span class="op-desc">remove matching items</span>
+            </div>
+            <div class="example"><span class="keyword">{ $pull</span>: { <span class="string">"colors"</span>: <span class="string">"red"</span> } }<br><span class="keyword">{ $pull</span>: { <span class="string">"scores"</span>: { <span class="string">"$gte"</span>: <span class="number">90</span> } } }</div>
+        </div>
+        <!-- $pullAll -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$pullAll</span>
+                <span class="op-desc">remove exact values</span>
+            </div>
+            <div class="example"><span class="keyword">{ $pullAll</span>: { <span class="string">"tags"</span>: [<span class="string">"temp"</span>, <span class="string">"draft"</span>, <span class="string">"test"</span>] } }</div>
+        </div>
+        <!-- $addToSet -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$addToSet</span>
+                <span class="op-desc">add if not exists</span>
+            </div>
+            <div class="example"><span class="keyword">{ $addToSet</span>: { <span class="string">"roles"</span>: <span class="string">"editor"</span> } }<br><span class="keyword">{ $addToSet</span>: { <span class="string">"ids"</span>: { <span class="string">"$each"</span>: [<span class="number">3</span>, <span class="number">5</span>, <span class="number">7</span>] } } }</div>
+        </div>
+    </div>
+
+    <!-- ========= ARRAY MODIFIERS (used inside $push / $addToSet) ========= -->
+    <h2 style="margin-top: 0.5rem;">⚙️  Array modifiers  <span class="mod-badge">use inside $push / $addToSet</span></h2>
+    <div class="operator-grid">
+        <!-- $each (modifier) -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$each</span>
+                <span class="op-desc">add multiple items</span>
+            </div>
+            <div class="example"><span class="keyword">{ $push</span>: { <span class="string">"logs"</span>: { <span class="string">"$each"</span>: [<span class="string">"start"</span>, <span class="string">"stop"</span>, <span class="string">"pause"</span>] } } }</div>
+        </div>
+        <!-- $slice (modifier) -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$slice</span>
+                <span class="op-desc">limit array size</span>
+            </div>
+            <div class="example"><span class="keyword">{ $push</span>: { <span class="string">"recent"</span>: { <span class="string">"$each"</span>: [<span class="number">1</span>,<span class="number">2</span>], <span class="string">"$slice"</span>: <span class="number">-5</span> } } }  <span style="color:#6f8f9f;">// keep last 5</span></div>
+        </div>
+        <!-- $sort (modifier) -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$sort</span>
+                <span class="op-desc">order array elements</span>
+            </div>
+            <div class="example"><span class="keyword">{ $push</span>: { <span class="string">"scores"</span>: { <span class="string">"$each"</span>: [<span class="number">5</span>,<span class="number">9</span>,<span class="number">2</span>], <span class="string">"$sort"</span>: <span class="number">-1</span> } } }  <span style="color:#6f8f9f;">// descending</span></div>
+        </div>
+        <!-- $position (modifier) -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$position</span>
+                <span class="op-desc">insert at index</span>
+            </div>
+            <div class="example"><span class="keyword">{ $push</span>: { <span class="string">"queue"</span>: { <span class="string">"$each"</span>: [<span class="string">"urgent"</span>], <span class="string">"$position"</span>: <span class="number">0</span> } } }</div>
+        </div>
+    </div>
+
+    <!-- ========= BITWISE ========= -->
+    <h2><i>🔢</i> Bitwise operator</h2>
+    <div class="operator-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <!-- $bit -->
+        <div class="operator-card">
+            <div class="op-header">
+                <span class="op-name">$bit</span>
+                <span class="op-desc">bitwise AND, OR, XOR</span>
+            </div>
+            <div class="example"><span class="keyword">{ $bit</span>: { <span class="string">"flags"</span>: { <span class="keyword">and</span>: <span class="number">10</span> } } }<br><span class="keyword">{ $bit</span>: { <span class="string">"flags"</span>: { <span class="keyword">or</span>: <span class="number">5</span> } } }<br><span class="keyword">{ $bit</span>: { <span class="string">"flags"</span>: { <span class="keyword">xor</span>: <span class="number">3</span> } } }</div>
+        </div>
+        <!-- note about isolation / multiple -->
+        <div class="operator-card" style="background:#f4f9fe; border-color:#b9d4ec;">
+            <div class="op-header">
+                <span class="op-name" style="background:#b9d4ec;">🧠 tip</span>
+                <span class="op-desc">multiple bit operations</span>
+            </div>
+            <div class="example" style="background:#253544;">{ $bit: { flags: { and: 12, or: 1 } } }  <span style="color:#98b9cf;"> // allowed in single field</span></div>
+        </div>
+    </div>
+
+    <!-- ========= ISOLATED / ETC ========= -->
+    <hr>
+    <div style="display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: start;">
+        <div style="min-width: 200px;">
+            <h3 style="margin-bottom: 0.5rem; font-weight: 600;">📌 upsert behaviour</h3>
+            <ul style="list-style: none; color: #2b4a5f;">
+                <li>• <code>$setOnInsert</code> only applies during insert</li>
+                <li>• <code>$set</code> / <code>$inc</code> etc. work on existing doc</li>
+            </ul>
+        </div>
+        <div style="min-width: 200px;">
+            <h3 style="margin-bottom: 0.5rem; font-weight: 600;">🧩 array nesting</h3>
+            <ul style="list-style: none; color: #2b4a5f;">
+                <li>• use <code>$[identifier]</code> for filtered positional</li>
+                <li>• <code>$</code>  (first match) and <code>$[]</code> (all)</li>
+            </ul>
+        </div>
+        <div style="min-width: 200px;">
+            <h3 style="margin-bottom: 0.5rem; font-weight: 600;">⏱️  &nbsp;currentDate types</h3>
+            <ul style="list-style: none; color: #2b4a5f;">
+                <li>• <code>{ $currentDate: { field: true } }</code> → Date</li>
+                <li>• <code>{ $currentDate: { field: { $type: "timestamp" } } }</code> → Timestamp</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ========= FOOTNOTE ========= -->
+    <div class="footnote">
+        <span>⚡ <strong>quick reference:</strong> all operators can be combined in one update document (except some positional conflicts).</span>
+        <code style="background: #1e3646;">db.collection.updateOne({ filter }, { $set: {...}, $inc: {...} })</code>
+    </div>
+
+    <!-- tiny footer note -->
+    <div style="margin-top: 2rem; font-size: 0.8rem; color: #768b9d; border-top: 1px solid #d9e2ea; padding-top: 1rem; text-align: center;">
+        MongoDB v6+ · update operators cheatsheet · use $mul carefully with non-numeric fields
+    </div>
+</div>
+</body>
+</html>
